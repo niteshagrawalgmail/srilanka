@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Sri Lanka Journey — Sep 2025</title>
+  <style>
+    :root {
+      --saffron: #e8852a;
+      --teal:    #1a7a6e;
+      --gold:    #c9913d;
+      --cream:   #fdf8f0;
+      --dark:    #1c1c1c;
+      --mid:     #444;
+      --light:   #f5efe3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.75;
+    }
+
+    /* ── HERO ─────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      background: #0d2b25;
+    }
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: .45;
+    }
+    .hero-content { position: relative; z-index: 2; padding: 2rem; }
+    .hero-flag { font-size: 3.5rem; margin-bottom: .5rem; }
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      color: #fff;
+      letter-spacing: .04em;
+      text-shadow: 0 3px 20px rgba(0,0,0,.6);
+      line-height: 1.2;
+    }
+    .hero-sub {
+      margin-top: 1rem;
+      color: #ffe9c0;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .hero-meta {
+      margin-top: 1.8rem;
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .hero-badge {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.3);
+      backdrop-filter: blur(6px);
+      border-radius: 40px;
+      padding: .5rem 1.4rem;
+      color: #fff;
+      font-size: .9rem;
+      letter-spacing: .05em;
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      color: rgba(255,255,255,.6);
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ── TRIP SUMMARY BAR ─────────────────────────────────── */
+    .summary-bar {
+      background: var(--teal);
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0;
+    }
+    .summary-item {
+      padding: 1.2rem 2.5rem;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,.2);
+    }
+    .summary-item:last-child { border-right: none; }
+    .summary-item .label {
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      opacity: .75;
+      display: block;
+      margin-bottom: .25rem;
+    }
+    .summary-item .value {
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    /* ── ROUTE MAP SVG ─────────────────────────────────────── */
+    .route-section {
+      background: var(--light);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      color: var(--teal);
+      margin-bottom: .4rem;
+    }
+    .section-title span { color: var(--saffron); }
+    .section-divider {
+      width: 60px; height: 3px;
+      background: var(--gold);
+      margin: .6rem auto 2.5rem;
+      border-radius: 2px;
+    }
+    .route-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .route-svg { width: 100%; height: auto; }
+
+    /* ── DAY SECTIONS ─────────────────────────────────────── */
+    .days-container { max-width: 960px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+    .day-block {
+      margin-top: 5rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .day-block.visible { opacity: 1; transform: translateY(0); }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 1.6rem;
+      flex-wrap: wrap;
+    }
+    .day-number {
+      background: var(--teal);
+      color: #fff;
+      border-radius: 50%;
+      width: 64px; height: 64px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(26,122,110,.35);
+    }
+    .day-number .num { font-size: 1.4rem; font-weight: 700; line-height: 1; }
+    .day-number .lbl { font-size: .55rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+    .day-info h2 {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      color: var(--teal);
+    }
+    .day-info .route-tag {
+      font-size: .85rem;
+      color: var(--saffron);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      font-family: sans-serif;
+    }
+
+    .day-text {
+      font-size: 1.05rem;
+      color: var(--mid);
+      margin-bottom: 1.8rem;
+      max-width: 780px;
+    }
+    .day-text p { margin-bottom: .9rem; }
+    .day-text strong { color: var(--dark); }
+
+    /* ── PHOTO GRIDS ──────────────────────────────────────── */
+    .photo-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .grid-1 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid-2-1 { grid-template-columns: 2fr 1fr; }
+    .grid-1-2 { grid-template-columns: 1fr 2fr; }
+
+    .photo-item {
+      overflow: hidden;
+      border-radius: 8px;
+      position: relative;
+      background: #ccc;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+      cursor: zoom-in;
+    }
+    .photo-item.tall { grid-row: span 2; }
+    .photo-item.wide { grid-column: span 2; }
+
+    .photo-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .45s ease;
+    }
+    .photo-item:hover img { transform: scale(1.04); }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,.7));
+      color: #fff;
+      font-size: .78rem;
+      padding: .8rem .7rem .5rem;
+      opacity: 0;
+      transition: opacity .3s;
+      font-family: sans-serif;
+    }
+    .photo-item:hover .photo-caption { opacity: 1; }
+
+    /* fixed-height helpers */
+    .h-260 { height: 260px; }
+    .h-320 { height: 320px; }
+    .h-400 { height: 400px; }
+    .h-480 { height: 480px; }
+
+    /* ── LIGHTBOX ─────────────────────────────────────────── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.92);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.6);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 1rem; right: 1.4rem;
+      color: #fff;
+      font-size: 2.4rem;
+      cursor: pointer;
+      line-height: 1;
+      background: none; border: none;
+      font-family: sans-serif;
+    }
+    .lightbox-caption {
+      position: absolute;
+      bottom: 1.2rem;
+      left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,.7);
+      font-size: .85rem;
+      font-family: sans-serif;
+      white-space: nowrap;
+    }
+
+    /* ── HIGHLIGHTS STRIP ─────────────────────────────────── */
+    .highlights {
+      background: var(--dark);
+      color: #fff;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .highlights .section-title { color: #ffe9c0; }
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .highlight-card {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px;
+      padding: 1.5rem 1rem;
+    }
+    .highlight-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .highlight-card h3 { font-size: 1rem; color: var(--gold); margin-bottom: .3rem; }
+    .highlight-card p { font-size: .85rem; color: rgba(255,255,255,.65); font-family: sans-serif; }
+
+    /* ── FINAL THOUGHTS ───────────────────────────────────── */
+    .finale {
+      background: linear-gradient(135deg, #0d2b25 0%, #1a4a3a 100%);
+      color: #fff;
+      padding: 5rem 2rem;
+      text-align: center;
+    }
+    .finale blockquote {
+      max-width: 720px;
+      margin: 0 auto 2rem;
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+      line-height: 1.9;
+      color: #e8d5b0;
+      font-style: italic;
+    }
+    .finale .jai {
+      font-size: 1.4rem;
+      color: var(--gold);
+      letter-spacing: .1em;
+      font-style: normal;
+    }
+
+    /* ── FOOTER ───────────────────────────────────────────── */
+    footer {
+      background: #111;
+      color: rgba(255,255,255,.4);
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-family: sans-serif;
+      font-size: .8rem;
+      letter-spacing: .05em;
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
+      .photo-item.wide { grid-column: span 1; }
+      .summary-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.2); }
+    }
+    @media (max-width: 480px) {
+      .day-number { width: 52px; height: 52px; }
+      .day-number .num { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<header class="hero">
+  <img class="hero-img" src="IMG-20250921-WA0026.jpg" alt="Family at Sigiriya Rock" />
+  <div class="hero-content">
+    <div class="hero-flag">🇱🇰</div>
+    <h1>Our Sri Lanka Journey</h1>
+    <p class="hero-sub">20 September – 28 September 2025</p>
+    <div class="hero-meta">
+      <span class="hero-badge">✈ SriLankan Airlines</span>
+      <span class="hero-badge">📅 9 Days · 8 Nights</span>
+      <span class="hero-badge">💰 ₹2.46 Lakhs</span>
+      <span class="hero-badge">🚗 Camingo Travels</span>
+    </div>
+  </div>
+  <div class="scroll-hint">↓ scroll to explore ↓</div>
+</header>
+
+<!-- ══ SUMMARY BAR ═══════════════════════════════════════════ -->
+<div class="summary-bar">
+  <div class="summary-item"><span class="label">Duration</span><span class="value">9 Days</span></div>
+  <div class="summary-item"><span class="label">Total Cost</span><span class="value">₹2.46 Lakhs</span></div>
+  <div class="summary-item"><span class="label">Hotels via</span><span class="value">MakeMyTrip & Booking.com</span></div>
+  <div class="summary-item"><span class="label">Forex</span><span class="value">BookMyForex (NIUM Card)</span></div>
+  <div class="summary-item"><span class="label">Driver</span><span class="value">Camingo Travels</span></div>
+</div>
+
+<!-- ══ ROUTE ══════════════════════════════════════════════════ -->
+<section class="route-section">
+  <h2 class="section-title">The <span>Route</span></h2>
+  <div class="section-divider"></div>
+  <div class="route-wrap">
+    <svg class="route-svg" viewBox="0 0 620 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1a7a6e"/>
+        </marker>
+      </defs>
+      <!-- Sri Lanka silhouette (simplified) -->
+      <ellipse cx="310" cy="210" rx="155" ry="185" fill="#e8f4f2" stroke="#1a7a6e" stroke-width="1.5"/>
+      <!-- Route polyline -->
+      <polyline
+        points="290,80 285,115 270,160 260,205 255,245 265,285 295,320 340,340 370,295 375,260 355,235 345,200"
+        fill="none" stroke="#1a7a6e" stroke-width="2.2" stroke-dasharray="6,3" marker-mid="url(#arr)"/>
+      <!-- City dots & labels -->
+      <!-- Colombo -->
+      <circle cx="290" cy="80" r="7" fill="#e8852a"/>
+      <text x="300" y="76" font-size="13" fill="#1c1c1c" font-family="Georgia,serif">Colombo</text>
+      <!-- Sigiriya -->
+      <circle cx="285" cy="115" r="6" fill="#1a7a6e"/>
+      <text x="295" y="111" font-size="12" fill="#1c1c1c" font-family="Georgia,serif">Sigiriya</text>
+      <!-- Dambulla -->
+      <circle cx="270" cy="148" r="5" fill="#1a7a6e"/>
+      <text x="195" y="153" font-size="11" fill="#444" font-family="sans-serif">Dambulla</text>
+      <!-- Kandy -->
+      <circle cx="260" cy="178" r="6" fill="#1a7a6e"/>
+      <text x="195" y="183" font-size="12" fill="#1c1c1c" font-family="Georgia,serif">Kandy</text>
+      <!-- Nuwara Eliya -->
+      <circle cx="255" cy="215" r="6" fill="#1a7a6e"/>
+      <text x="148" y="220" font-size="11" fill="#1c1c1c" font-family="Georgia,serif">Nuwara Eliya</text>
+      <!-- Ella -->
+      <circle cx="260" cy="252" r="5" fill="#1a7a6e"/>
+      <text x="195" y="257" font-size="11" fill="#444" font-family="sans-serif">Ella</text>
+      <!-- Tissamaharama -->
+      <circle cx="268" cy="285" r="5" fill="#1a7a6e"/>
+      <text x="175" y="290" font-size="10" fill="#444" font-family="sans-serif">Tissamaharama</text>
+      <!-- Yala -->
+      <circle cx="295" cy="318" r="6" fill="#c9913d"/>
+      <text x="305" y="322" font-size="11" fill="#c9913d" font-family="sans-serif" font-weight="bold">Yala</text>
+      <!-- Mirissa -->
+      <circle cx="340" cy="340" r="6" fill="#1a7a6e"/>
+      <text x="350" y="344" font-size="11" fill="#1c1c1c" font-family="Georgia,serif">Mirissa</text>
+      <!-- Galle -->
+      <circle cx="370" cy="295" r="6" fill="#1a7a6e"/>
+      <text x="378" y="299" font-size="11" fill="#1c1c1c" font-family="Georgia,serif">Galle</text>
+      <!-- Bentota -->
+      <circle cx="375" cy="260" r="6" fill="#1a7a6e"/>
+      <text x="383" y="264" font-size="11" fill="#1c1c1c" font-family="Georgia,serif">Bentota</text>
+      <!-- Days labels -->
+      <text x="14" y="30" font-size="11" fill="#888" font-family="sans-serif">Day 1–2</text>
+      <text x="14" y="45" font-size="10" fill="#aaa" font-family="sans-serif">Colombo → Sigiriya → Kandy</text>
+      <text x="14" y="65" font-size="11" fill="#888" font-family="sans-serif">Day 3–4</text>
+      <text x="14" y="80" font-size="10" fill="#aaa" font-family="sans-serif">Kandy → Nuwara Eliya</text>
+      <text x="14" y="100" font-size="11" fill="#888" font-family="sans-serif">Day 5–6</text>
+      <text x="14" y="115" font-size="10" fill="#aaa" font-family="sans-serif">Ella → Yala Safari</text>
+      <text x="14" y="135" font-size="11" fill="#888" font-family="sans-serif">Day 7–8</text>
+      <text x="14" y="150" font-size="10" fill="#aaa" font-family="sans-serif">Mirissa → Galle → Bentota</text>
+      <text x="14" y="170" font-size="11" fill="#888" font-family="sans-serif">Day 9</text>
+      <text x="14" y="185" font-size="10" fill="#aaa" font-family="sans-serif">Bentota → Colombo → Home</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ══ DAYS ═══════════════════════════════════════════════════ -->
+<main class="days-container">
+
+  <!-- DAY 1 -->
+  <article class="day-block" id="day1">
+    <div class="day-header">
+      <div class="day-number"><span class="num">1</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Arrival in Sri Lanka</h2>
+        <div class="route-tag">Colombo → Sigiriya &nbsp;·&nbsp; 20 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>Our Sri Lankan adventure began with wheels-down at Colombo Airport — and that iconic <strong>"Welcome to Sri Lanka"</strong> sign made the excitement real.</p>
+      <p>We headed straight towards Sigiriya. On the way, we attempted the famous <strong>Pidurangala Rock</strong> climb — but halfway up, exhaustion got the better of us on day one. A wise retreat! By evening, we checked into our hotel and savoured our first authentic <strong>Sri Lankan Curry & Rice</strong>.</p>
+    </div>
+    <div class="photo-grid grid-1">
+      <div class="photo-item h-400" onclick="openLightbox(this)">
+        <img src="20250920_123530~2.jpg" alt="Welcome to Sri Lanka — Colombo Airport" loading="lazy"/>
+        <div class="photo-caption">Welcome to Sri Lanka! — Colombo Airport</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 2 -->
+  <article class="day-block" id="day2">
+    <div class="day-header">
+      <div class="day-number"><span class="num">2</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Sigiriya · Dambulla · Kandy</h2>
+        <div class="route-tag">21 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>Morning began with photographs in front of the iconic <strong>Sigiriya Lion Rock</strong> — the hotel pool had a perfect frame of the rock behind it. A very Sri Lanka good morning!</p>
+      <p>We refreshed with <strong>King Coconut</strong> before heading to the magnificent <strong>Dambulla Cave Temple</strong>. Hundreds of steps, breathtaking panoramas, and countless beautifully preserved <strong>Buddha statues in different mudras</strong> inside ancient caves. We unknowingly took a scenic alternate trail down — exhausting but memorable.</p>
+      <p>By evening we reached <strong>Kandy</strong>, checked into <strong>Radisson Kandy</strong> (lovely views, memorable for its lock-free bathroom!), and enjoyed the vibrant <strong>Cultural Dance Show</strong> at Kandy Lake Club.</p>
+    </div>
+    <div class="photo-grid grid-2" style="margin-bottom:10px">
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="20250921_062321.jpg" alt="Sigiriya Rock view from hotel pool" loading="lazy"/>
+        <div class="photo-caption">Sigiriya Lion Rock — view from the hotel pool</div>
+      </div>
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="IMG-20250921-WA0026.jpg" alt="Family photo at Sigiriya Lion Rock" loading="lazy"/>
+        <div class="photo-caption">Family at Sigiriya Lion Rock</div>
+      </div>
+    </div>
+    <div class="photo-grid grid-3">
+      <div class="photo-item h-260" onclick="openLightbox(this)">
+        <img src="20250921_113917.jpg" alt="Dambulla Cave Temple exterior" loading="lazy"/>
+        <div class="photo-caption">Dambulla Cave Temple</div>
+      </div>
+      <div class="photo-item h-260" onclick="openLightbox(this)">
+        <img src="20250921_115658.jpg" alt="Ornate Buddha statue inside Dambulla Caves" loading="lazy"/>
+        <div class="photo-caption">Buddha statue — Dambulla Caves</div>
+      </div>
+      <div class="photo-item h-260" onclick="openLightbox(this)">
+        <img src="IMG_20250921_171025871_HDR.jpg" alt="Kandy Cultural Dance Show" loading="lazy"/>
+        <div class="photo-caption">Kandy Lake Club — Cultural Dance Show</div>
+      </div>
+    </div>
+    <div class="photo-grid grid-1" style="margin-top:10px">
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="20250921_180336.jpg" alt="Kandy Lake Club dance performance" loading="lazy"/>
+        <div class="photo-caption">Cultural Dance Show — Kandy Lake Club</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 3 -->
+  <article class="day-block" id="day3">
+    <div class="day-header">
+      <div class="day-number"><span class="num">3</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Kandy → Nuwara Eliya</h2>
+        <div class="route-tag">22 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>Morning visit to the sacred <strong>Temple of the Tooth Relic</strong> — golden altars, ivory tusks, and a golden Buddha surrounded by serene silence.</p>
+      <p>Kandy itself is a charming city nestled around a beautiful lake and wrapped in green mountains — clean, peaceful, and well-maintained. The <strong>Radisson Kandy's rooftop infinity pool</strong> offered a stunning panorama of the city and hills.</p>
+      <p>We then drove through misty mountain roads towards <strong>Nuwara Eliya</strong>, stopping at the <strong>Hanuman Temple</strong> — perched where Lord Hanuman is believed to have first landed in Lanka while searching for Maa Sita. The surrounding valleys were absolutely breathtaking.</p>
+    </div>
+    <div class="photo-grid grid-2-1" style="margin-bottom:10px">
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="20250922_113348.jpg" alt="Temple of the Tooth Relic interior" loading="lazy"/>
+        <div class="photo-caption">Temple of the Tooth Relic — Kandy</div>
+      </div>
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="IMG_20250922_100502167.jpg" alt="Radisson Kandy rooftop view" loading="lazy"/>
+        <div class="photo-caption">Radisson Kandy — rooftop infinity pool view</div>
+      </div>
+    </div>
+    <div class="photo-grid grid-2">
+      <div class="photo-item h-280" onclick="openLightbox(this)">
+        <img src="20250922_160535.jpg" alt="Misty mountains on the road to Nuwara Eliya" loading="lazy"/>
+        <div class="photo-caption">Misty mountains — drive to Nuwara Eliya</div>
+      </div>
+      <div class="photo-item h-280" onclick="openLightbox(this)">
+        <img src="20250922_163326.jpg" alt="Lush valley panorama en route to Nuwara Eliya" loading="lazy"/>
+        <div class="photo-caption">Lush valley panorama on the road</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 4 -->
+  <article class="day-block" id="day4">
+    <div class="day-header">
+      <div class="day-number"><span class="num">4</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Exploring Nuwara Eliya</h2>
+        <div class="route-tag">23 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>A nature walk interrupted by dramatic rain was followed by a visit to the <strong>Seetha Amman Temple</strong> — believed to be <strong>Ashok Vatika</strong> where Ravana kept Maa Sita. A rock here bears an impression said to be Lord Hanuman's footprint.</p>
+      <p>Next, the beautifully maintained <strong>Hakgala Botanical Garden</strong> — we hired an electric vehicle to explore its peaceful expanse. Lunch at <strong>Taste of India</strong> beside <strong>Gregory Lake</strong>, with cool mountain wind making it perfect.</p>
+      <p>The afternoon was a relaxed drive around Nuwara Eliya before dinner at Domino's and an early night in the cozy, cool hill-station air.</p>
+    </div>
+    <div class="photo-grid grid-2">
+      <div class="photo-item h-300" onclick="openLightbox(this)">
+        <img src="20250923_112516.jpg" alt="Hanuman Temple at Nuwara Eliya" loading="lazy"/>
+        <div class="photo-caption">Hanuman Temple — Nuwara Eliya</div>
+      </div>
+      <div class="photo-item h-300" onclick="openLightbox(this)">
+        <img src="20250923_115154.jpg" alt="Seetha Amman Temple with river waterfall" loading="lazy"/>
+        <div class="photo-caption">Seetha Amman Temple — Ashok Vatika</div>
+      </div>
+    </div>
+    <div class="photo-grid grid-1" style="margin-top:10px">
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="IMG_20250924_180917875_BURST000_COVER.jpg" alt="Nuwara Eliya — botanical garden and lake area" loading="lazy"/>
+        <div class="photo-caption">Nuwara Eliya — botanical garden area</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 5 -->
+  <article class="day-block" id="day5">
+    <div class="day-header">
+      <div class="day-number"><span class="num">5</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Nuwara Eliya → Ella → Tissamaharama</h2>
+        <div class="route-tag">24 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>After checking out, we headed towards <strong>Tissamaharama</strong> — gateway to Yala National Park. First stop was the <strong>Seetha Agni Pariksha Temple</strong>, where the priest narrated the Ramayana legend with beautiful detail.</p>
+      <p>Lunch at <strong>Ella</strong>, then a stop at the spectacular <strong>Ravana Waterfall</strong>. By evening we reached the hotel in Tissa — unfortunately our worst stay of the trip (lizards, ants, broken TV), but dinner at <strong>SET Indian Restaurant</strong> redeemed the evening.</p>
+    </div>
+    <div class="photo-grid grid-1">
+      <div class="photo-item h-340" onclick="openLightbox(this)">
+        <img src="20250924_173900.jpg" alt="Tissa lake view at golden hour" loading="lazy"/>
+        <div class="photo-caption">Tissamaharama lake — calm waters before Yala</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 6 -->
+  <article class="day-block" id="day6">
+    <div class="day-header">
+      <div class="day-number"><span class="num">6</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Yala Safari → Mirissa</h2>
+        <div class="route-tag">25 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>Early start for the much-awaited <strong>Yala National Park Safari</strong>. No leopards or elephants, but we spotted <strong>crocodiles, deer, buffalo, peacocks</strong> and plenty of birds.</p>
+      <p>The true highlight was <em>breakfast</em> — our safari jeep stopped at a hidden beach inside the park. We ate our packed breakfast overlooking the Indian Ocean. Utterly peaceful and unforgettable.</p>
+      <p>After the 4-hour safari we drove to the coastal town of <strong>Mirissa</strong> — along a scenic expressway and stunning coastal roads. Despite heavy evening rain, our beachfront hotel was excellent.</p>
+    </div>
+    <div class="photo-grid grid-3" style="margin-bottom:10px">
+      <div class="photo-item h-280" onclick="openLightbox(this)">
+        <img src="20250925_065944.jpg" alt="Crocodile at Yala National Park" loading="lazy"/>
+        <div class="photo-caption">Crocodile — Yala National Park</div>
+      </div>
+      <div class="photo-item h-280" onclick="openLightbox(this)">
+        <img src="20250925_070447.jpg" alt="Deer herd grazing at Yala" loading="lazy"/>
+        <div class="photo-caption">Wild deer grazing — Yala Safari</div>
+      </div>
+      <div class="photo-item h-280" onclick="openLightbox(this)">
+        <img src="20250925_084631.jpg" alt="Family selfie at beach inside Yala National Park" loading="lazy"/>
+        <div class="photo-caption">Breakfast at the hidden Yala beach!</div>
+      </div>
+    </div>
+    <div class="photo-grid grid-1">
+      <div class="photo-item h-360" onclick="openLightbox(this)">
+        <img src="20250926_085704.jpg" alt="Mirissa beach with tropical greenery" loading="lazy"/>
+        <div class="photo-caption">Mirissa Beach — our beachfront hotel garden</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 7 -->
+  <article class="day-block" id="day7">
+    <div class="day-header">
+      <div class="day-number"><span class="num">7</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Mirissa → Galle → Bentota</h2>
+        <div class="route-tag">26 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>Rain had stopped by morning, giving us beautiful <strong>Mirissa Beach</strong> time before checkout. We visited a <strong>Turtle Hatchery</strong> where injured sea turtles are nursed back to health.</p>
+      <p>The coastal drive was stunning. At <strong>Galle</strong>, we visited the <strong>Japanese Peace Pagoda</strong> and drove the charming streets of the colonial <strong>Galle Fort</strong> — reminding us of Pondicherry with its colourful, bougainvillea-draped walls. Ice cream, souvenirs, and happy strolls followed.</p>
+      <p>By evening we checked into the beautiful beachfront <strong>Thaala Bentota</strong> resort.</p>
+    </div>
+    <div class="photo-grid grid-2" style="margin-bottom:10px">
+      <div class="photo-item h-300" onclick="openLightbox(this)">
+        <img src="IMG_20250926_103605788_HDR.jpg" alt="Family at Mirissa beach" loading="lazy"/>
+        <div class="photo-caption">Mirissa Beach morning</div>
+      </div>
+      <div class="photo-item h-300" onclick="openLightbox(this)">
+        <img src="20250926_104212.jpg" alt="Mirissa beach — beachfront hotel" loading="lazy"/>
+        <div class="photo-caption">Mirissa beach — hotel garden</div>
+      </div>
+    </div>
+    <div class="photo-grid grid-1">
+      <div class="photo-item h-320" onclick="openLightbox(this)">
+        <img src="IMG_20250926_141131018_BURST000_COVER.jpg" alt="Galle Fort promenade" loading="lazy"/>
+        <div class="photo-caption">Galle Fort — colonial promenade</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 8 -->
+  <article class="day-block" id="day8">
+    <div class="day-header">
+      <div class="day-number"><span class="num">8</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>A Day of Complete Relaxation</h2>
+        <div class="route-tag">Bentota &nbsp;·&nbsp; 27 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>This day was intentionally slow — beach walks, lazy afternoons, and doing absolutely nothing. The highlight: watching the <strong>sun set over the Indian Ocean</strong> from the resort's beach. A fiery red sun dipping below the waves, waves crashing, pure bliss.</p>
+      <p>Dinner at a nearby Indian restaurant, a final night at Thaala Bentota, and a feeling of deep contentment.</p>
+    </div>
+    <div class="photo-grid grid-2">
+      <div class="photo-item h-340" onclick="openLightbox(this)">
+        <img src="20250927_142803.jpg" alt="Thaala Bentota beachfront resort" loading="lazy"/>
+        <div class="photo-caption">Thaala Bentota — resort pool and beach</div>
+      </div>
+      <div class="photo-item h-340" onclick="openLightbox(this)">
+        <img src="20250927_180110.jpg" alt="Sunset over the Indian Ocean at Bentota" loading="lazy"/>
+        <div class="photo-caption">Sunset — Indian Ocean, Bentota</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- DAY 9 -->
+  <article class="day-block" id="day9">
+    <div class="day-header">
+      <div class="day-number"><span class="num">9</span><span class="lbl">Day</span></div>
+      <div class="day-info">
+        <h2>Bentota → Colombo → Home</h2>
+        <div class="route-tag">28 September 2025</div>
+      </div>
+    </div>
+    <div class="day-text">
+      <p>Our final morning began around 9:30 AM with the drive back to Colombo. We explored the city by car, passing the <strong>Lotus Tower</strong>, <strong>Port City Colombo</strong>, and major landmarks. Last stop: <strong>One Galle Face Mall</strong> for lunch and some shopping.</p>
+      <p>A quick selfie with the Lotus Tower, and then — airport. SriLankan Airlines. And a flight full of beautiful memories.</p>
+    </div>
+    <div class="photo-grid grid-2">
+      <div class="photo-item h-360" onclick="openLightbox(this)">
+        <img src="20250928_121752.jpg" alt="Family selfie at the Lotus Tower Colombo" loading="lazy"/>
+        <div class="photo-caption">Lotus Tower — Colombo</div>
+      </div>
+      <div class="photo-item h-360" onclick="openLightbox(this)">
+        <img src="20250928_182709.jpg" alt="SriLankan Airlines — heading home" loading="lazy"/>
+        <div class="photo-caption">SriLankan Airlines — heading home</div>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<!-- ══ HIGHLIGHTS ═════════════════════════════════════════════ -->
+<section class="highlights">
+  <h2 class="section-title">Trip Highlights</h2>
+  <div class="section-divider"></div>
+  <div class="highlight-grid">
+    <div class="highlight-card">
+      <div class="highlight-icon">🏔️</div>
+      <h3>Sigiriya Lion Rock</h3>
+      <p>Iconic ancient fortress rising 200 m from the jungle floor</p>
+    </div>
+    <div class="highlight-card">
+      <div class="highlight-icon">🛕</div>
+      <h3>Ramayana Trail</h3>
+      <p>Hanuman Temple · Seetha Amman Temple · Agni Pariksha Temple</p>
+    </div>
+    <div class="highlight-card">
+      <div class="highlight-icon">🦁</div>
+      <h3>Yala Safari</h3>
+      <p>Crocodiles, deer, peacocks — and breakfast on a secret beach</p>
+    </div>
+    <div class="highlight-card">
+      <div class="highlight-icon">🏖️</div>
+      <h3>Coastal Sri Lanka</h3>
+      <p>Mirissa · Galle Fort · Bentota — beaches and colonial charm</p>
+    </div>
+    <div class="highlight-card">
+      <div class="highlight-icon">🌿</div>
+      <h3>Hill Country</h3>
+      <p>Misty mountains, tea estates & Hakgala Botanical Garden</p>
+    </div>
+    <div class="highlight-card">
+      <div class="highlight-icon">💃</div>
+      <h3>Kandyan Dance</h3>
+      <p>Traditional cultural performance at Kandy Lake Club</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL THOUGHTS ════════════════════════════════════════ -->
+<section class="finale">
+  <h2 class="section-title" style="color:#ffe9c0">Final Thoughts</h2>
+  <div class="section-divider" style="background:var(--gold)"></div>
+  <blockquote>
+    Sri Lanka turned out to be a beautiful blend of mountains, beaches, wildlife, history, spirituality, and warm hospitality.
+    From climbing ancient rocks and exploring Buddhist temples to following the Ramayana trail, enjoying scenic coastal drives,
+    relaxing on pristine beaches, and tasting delicious local food — every day brought something unique.
+    Not everything went perfectly — we had failed climbs, unexpected rains, and one unforgettable hotel experience —
+    but those moments have now become part of the memories that make the journey truly special.
+  </blockquote>
+  <p class="jai">🙏 Jai Shri Ram. Jai Hanuman. 🙏</p>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════════ -->
+<footer>
+  <p>Sri Lanka Journey · September 2025 · 9 Days · 8 Nights</p>
+  <p style="margin-top:.4rem">Memories made with love 🇱🇰</p>
+</footer>
+
+<!-- ══ LIGHTBOX ════════════════════════════════════════════════ -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt=""/>
+  <span class="lightbox-caption" id="lightbox-cap"></span>
+</div>
+
+<script>
+  // Lightbox
+  function openLightbox(el) {
+    const img = el.querySelector('img');
+    const cap = el.querySelector('.photo-caption');
+    document.getElementById('lightbox-img').src = img.src;
+    document.getElementById('lightbox-img').alt = img.alt;
+    document.getElementById('lightbox-cap').textContent = cap ? cap.textContent : '';
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(e) {
+    if (!e || e.target === document.getElementById('lightbox') || e.target.classList.contains('lightbox-close')) {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Scroll-in animation
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.day-block').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
